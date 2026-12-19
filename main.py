@@ -1977,8 +1977,9 @@ def admin_reject():
 
 # ================= PROXY & FRAME ROUTES =================
 
-@app.route("/proxy/<server>", defaults={"subpath": ""}, methods=["GET", "POST"])
-@app.route("/proxy/<server>/<path:subpath>", methods=["GET", "POST"])
+@app.route("/proxy/<server>", defaults={"subpath": ""}, methods=["GET", "POST"], strict_slashes=False)
+@app.route("/proxy/<server>/", defaults={"subpath": ""}, methods=["GET", "POST"])
+@app.route("/proxy/<server>/<path:subpath>", methods=["GET", "POST"], strict_slashes=False)
 def proxy(server, subpath):
     """
     Beech ka aadmi (proxy).
@@ -2044,7 +2045,7 @@ def proxy(server, subpath):
     return Response(content, status=resp.status_code, headers=out_headers)
 
 
-@app.route("/frame/<server>")
+@app.route("/frame/<server>", strict_slashes=False)
 def frame(server):
     """
     Iframe wrapper — Streamlit jaise complex apps ke liye.
