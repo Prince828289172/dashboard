@@ -21,7 +21,8 @@ app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY') or 'prince-vps-secret-' + ''.join(random.choices(string.ascii_letters + string.digits, k=32))
 app.permanent_session_lifetime = 60 * 60 * 24 * 7  # 7 days admin session
 
-ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', "STUN3R_X_FAIZU")
+# Fixed password (Env var se override nahi hoga)
+ADMIN_PASSWORD = "STUN3R_X_FAIZU"
 DATA_FILE = os.environ.get('DATA_FILE', "session.json")
 
 # Backend server URLs (Asli URLs hidden rahenge)
@@ -44,12 +45,12 @@ cleanup_lock = threading.RLock()
 
 def default_data():
     return {
-        "approved": {},   # device_id -> {name, approved_at, expires_at, key_used, last_seen}
-        "pending": {},    # device_id -> {name, key, requested_at}
-        "rejected": {},   # device_id -> {name, rejected_at}
-        "keys": {},       # key_code -> {duration_seconds, created_at, expires_at, used_by, used_by_name, used_at}
+        "approved": {},
+        "pending": {},
+        "rejected": {},
+        "keys": {},
         "announcement": "Welcome to Prince-Vps Panel! 🚀",
-        "logs": []        # [{time, device_id, name, action, detail}]
+        "logs": []
     }
 
 def load_data():
@@ -61,7 +62,6 @@ def load_data():
                 with open(fname, "r", encoding="utf-8") as f:
                     raw = json.load(f)
 
-                # Approved migration
                 if isinstance(raw.get("approved"), list):
                     for did in raw["approved"]:
                         data["approved"][did] = {
@@ -90,7 +90,6 @@ def load_data():
                                 "last_seen": 0
                             }
 
-                # Pending migration
                 if isinstance(raw.get("pending"), list):
                     for did in raw["pending"]:
                         data["pending"][did] = {"name": "Pending User", "key": "", "requested_at": time.time()}
@@ -98,7 +97,6 @@ def load_data():
                     for did, val in raw["pending"].items():
                         data["pending"][did] = val if isinstance(val, dict) else {"name": str(val), "key": "", "requested_at": time.time()}
 
-                # Rejected migration
                 if isinstance(raw.get("rejected"), list):
                     for did in raw["rejected"]:
                         data["rejected"][did] = {"name": "Rejected User", "rejected_at": time.time()}
@@ -147,7 +145,6 @@ def add_log(device_id, action, detail=""):
         save_data()
 
 def cleanup_expired():
-    """Expired approvals aur keys ko auto-remove karta hai"""
     now = time.time()
     changed = False
     with cleanup_lock:
@@ -1040,7 +1037,8 @@ def api_log_access():
 @app.route("/admin", methods=["GET", "POST"])
 def admin_panel():
     if request.method == "POST" and "password" in request.form:
-        if request.form.get("password") == ADMIN_PASSWORD:
+        entered = request.form.get("password", "").strip()
+        if entered == ADMIN_PASSWORD:
             session["is_admin"] = True
             session.permanent = True
             return redirect(url_for("admin_panel"))
@@ -1272,4 +1270,5 @@ def frame(server):
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 5000))
     print(f"🚀 Prince-Vps Panel Running on port {port}")
+    print(f"🔑 Admin Password: {ADMIN_PASSWORD}")
     app.run(host='0.0.0.0', port=port, debug=False)
