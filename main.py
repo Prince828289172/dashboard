@@ -27,7 +27,7 @@ BOT_ADMIN_PASSWORD = "F4IZU-X-STUN3R"
 SERVER_BACKENDS = {
     "cookie":   "http://prem-eu3.bot-hosting.net:20946",
     "endtoend": "https://stunere2e.streamlit.app",
-    "whatsapp": "http://prem-eu1.bot-hosting.net:20488",
+    "whatsapp": "https://multi-me-uswr-kruga-dateand11-aug.onrender.com",
 }
 
 # Global variables
